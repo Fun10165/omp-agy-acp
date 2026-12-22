@@ -1,0 +1,32 @@
+{
+  "name": "omp-agy-acp",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Delegate oh-my-pi tasks to the Antigravity CLI over the Agent Client Protocol (ACP).",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Fun10165/omp-agy-acp.git"
+  },
+  "homepage": "https://github.com/Fun10165/omp-agy-acp#readme",
+  "bugs": "https://github.com/Fun10165/omp-agy-acp/issues",
+  "keywords": ["omp-plugin", "oh-my-pi", "antigravity", "acp", "subagent"],
+  "engines": { "bun": ">=1.4.4" },
+  "files": ["src/*.ts", "agy-plugin/plugin.json", "agy-plugin/skills/omp-peer/SKILL.md", "agy-plugin/skills/omp-peer/peer.ts"],
+  "omp": {
+    "extensions": ["./src/index.ts"]
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "bun build ./src/index.ts --target=bun --packages=external --outdir=dist",
+    "test": "bun test test/e2e.test.ts",
+    "check": "bun run typecheck && bun run build && bun run test"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.3.0",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@cfworker/json-schema": "^4.1.9"
+  }
+}

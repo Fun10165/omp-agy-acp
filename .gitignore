@@ -1,0 +1,9 @@
+node_modules/
+dist/
+test/.case-*/
+*.bak
+*.bak.*
+*.tgz
+.DS_Store
+.env
+.env.*
