@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { appendFile, mkdir, mkdtemp, readFile, rm, stat } from "node:fs/promises";
-import { watch } from "node:fs";
+import { records } from "./records.ts";
 import { join } from "node:path";
 import activate from "../src/index.ts";
 import type { Context, HostApi, Incoming, NativeWrite, Ref, Registry, RunTurn, Spec } from "../src/host.ts";
@@ -94,23 +94,6 @@ class Harness {
     await this.commands.get("agy-acp")!(args, this.ctx);
     return String(this.notifications.at(-1)?.id);
   }
-}
-
-/** Wait for the subprocess's actual log writes, including the idle timer firing in the owner. */
-async function records(path: string, predicate: (records: Fields[]) => boolean): Promise<Fields[]> {
-  const listener = Promise.withResolvers<Fields[]>();
-  const scan = async () => {
-    const file = await readFile(path, "utf8").catch(() => "");
-    const entries = file.trim().split("\n").filter(Boolean).flatMap(line => {
-      try { return [JSON.parse(line) as Fields]; } catch { return []; }
-    });
-    if (predicate(entries)) listener.resolve(entries);
-  };
-  const watcher = watch(join(path, ".."), () => void scan().catch(listener.reject));
-  const deadline = AbortSignal.timeout(3500);
-  deadline.addEventListener("abort", () => listener.reject(new Error("fixture did not reach expected state")), { once: true });
-  try { await scan(); return await listener.promise; }
-  finally { watcher.close(); }
 }
 
 test("plugin rejects unsafe and shared agy app data directories", () => {

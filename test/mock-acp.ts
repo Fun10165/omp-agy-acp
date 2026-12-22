@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
-import { appendFileSync, watch, readFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { appendFileSync } from "node:fs";
+import { records } from "./records.ts";
 import { createInterface } from "node:readline";
 
 const log = process.env.MOCK_AGY_LOG!;
@@ -9,13 +9,6 @@ const cwd = process.cwd();
 const response = (id: unknown, result: unknown) => console.log(JSON.stringify({ jsonrpc: "2.0", id, result }));
 const update = (value: unknown) => console.log(JSON.stringify({ jsonrpc: "2.0", method: "session/update", params: { sessionId, update: value } }));
 const record = (value: unknown) => appendFileSync(log, `${JSON.stringify(value)}\n`);
-/** Surface an ordering dependency without relying on a timing delay. */
-async function awaitLog(marker: string): Promise<void> {
-  const ready = Promise.withResolvers<void>();
-  const scan = () => { if (readFileSync(log, "utf8").includes(marker)) ready.resolve(); };
-  const watcher = watch(dirname(log), scan);
-  try { scan(); await ready.promise; } finally { watcher.close(); }
-}
 const input = createInterface({ input: process.stdin });
 const remote = async (operation: string, to?: string, replyTo?: string) => {
   const endpoint = process.env.OMP_AGY_IRC_URL;
@@ -103,7 +96,7 @@ input.on("line", async line => {
         record({ checkoutCwd: cwd });
       }
       if (prompt === "回复 ok") {
-        await awaitLog('"hostedToolResult"');
+        await records(log, rows => rows.some(row => row.hostedToolResult));
         update({ sessionUpdate: "usage_update", used: 120, size: 500 });
         update({ sessionUpdate: "agent_message_chunk", content: { type: "text", text: "ok" } });
         response(id, { stopReason: "end_turn" });
@@ -117,12 +110,12 @@ input.on("line", async line => {
         update({ sessionUpdate: "tool_call", toolCallId: "first", name: "First tool", status: "pending" });
         update({ sessionUpdate: "tool_call_update", toolCallId: "first", status: "in_progress" });
         update({ sessionUpdate: "tool_call", toolCallId: "last", name: "Last tool", status: "pending" });
-        await awaitLog('"finishFirstTool":true');
+        await records(log, rows => rows.some(row => row.finishFirstTool));
         if (held !== id) return;
         activeSteeringTools.delete("first");
         record({ settledSteeringTool: "first" });
         update({ sessionUpdate: "tool_call_update", toolCallId: "first", status: "completed" });
-        await awaitLog('"finishLastTool":true');
+        await records(log, rows => rows.some(row => row.finishLastTool));
         if (held !== id) return;
         update({ sessionUpdate: "tool_call_update", toolCallId: "last", status: "in_progress" });
         activeSteeringTools.delete("last");
@@ -147,7 +140,7 @@ input.on("line", async line => {
         update({ sessionUpdate: "agent_message_chunk", content: { type: "text", text: "Partial progress" } });
         record({ heldForSteering });
         if (prompt === "STEER_TIMEOUT") {
-          await awaitLog('"method":"session/cancel"');
+          await records(log, rows => rows.some(row => row.method === "session/cancel"));
           await Bun.sleep(150);
           held = undefined;
           heldForSteering = undefined;
@@ -169,7 +162,7 @@ input.on("line", async line => {
       }
       if (prompt.includes("STALE HOLD")) await remote("stale");
       if (prompt.includes("HOLD")) { held = id; return; }
-      if (prompt.includes("NATIVE_MESSAGE")) await awaitLog('"nativePeerWaiting":true');
+      if (prompt.includes("NATIVE_MESSAGE")) await records(log, rows => rows.some(row => row.nativePeerWaiting));
       if (prompt.includes("MESSAGE")) {
         await remote("list_peers"); await remote("send_message", "Peer"); await remote("reply", "Peer", "abc-123");
         await remote("send_message", "all"); await remote("send_message", "Peer/model"); await remote("fake", "Peer");
