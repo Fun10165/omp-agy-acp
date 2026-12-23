@@ -1,6 +1,6 @@
 # omp-agy-acp
 
-Delegate tasks from [oh-my-pi (OMP)](https://github.com/can1357/oh-my-pi) to the [Antigravity CLI](https://antigravity.google/docs/cli/acp) over the Agent Client Protocol (ACP). Antigravity runs its own tools. You can follow the conversation in OMP’s Agent Hub and receive the result in your main session.
+Delegate tasks from [oh-my-pi (OMP)](https://github.com/can1357/oh-my-pi) to the [Antigravity CLI](https://antigravity.google/docs/cli/acp) over the Agent Client Protocol (ACP). The plugin runs through the official Antigravity CLI and its authenticated ACP session, without bypassing Antigravity's authentication or terms of service. It implements most of OMP's native `task` tool interface, including single tasks and batches, per-assignment model and effort selection, external delegation mentions, resumable conversations, structured output, and optional `ovnfs` isolation. Antigravity runs its own tools; you can follow the conversation in OMP's Agent Hub and receive the result in your main session.
 
 ## Quickstart
 
