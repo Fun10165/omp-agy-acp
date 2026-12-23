@@ -4,7 +4,7 @@ Delegate tasks from [oh-my-pi (OMP)](https://github.com/can1357/oh-my-pi) to the
 
 ## Quickstart
 
-Install OMP, [Bun](https://bun.sh/) 1.4.4 or newer, and the official Antigravity CLI (`agy`). The plugin is tested with OMP 19.8.6.
+Install OMP, [Bun](https://bun.sh/) 1.4.4 or newer, and the official Antigravity CLI (`agy`). The plugin is tested with OMP 19.8.11.
 
 ```sh
 omp plugin install github:Fun10165/omp-agy-acp

@@ -17,11 +17,11 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.4
-      - name: Install OMP 19.8.6
+      - name: Install OMP 19.8.11
         working-directory: ${{ runner.temp }}
         run: |
-          curl --fail --location --retry 3 -o omp https://github.com/can1357/oh-my-pi/releases/download/v19.8.6/omp-linux-x64
-          echo 'db61442cb892ff15771242432255121a56adc16f8204dbe0f4fd8dc042e36d14  omp' | sha256sum --check
+          curl --fail --location --retry 3 -o omp https://github.com/can1357/oh-my-pi/releases/download/v19.8.11/omp-linux-x64
+          echo '9cd33b371410ebbffb362b85fe7243161371a7c3810ce663a2216bc57e8e1936  omp' | sha256sum --check
           chmod +x omp
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
       - run: bun install --frozen-lockfile
